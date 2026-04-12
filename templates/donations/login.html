@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="form-container" style="max-width: 400px;">
+    <h2>Welcome Back!</h2>
+    <form method="post">
+        {% csrf_token %}
+        {% for field in form %}
+            <div class="form-group">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.errors %}
+                    <small style="color: #e74c3c;">{{ field.errors.0 }}</small>
+                {% endif %}
+            </div>
+        {% endfor %}
+        <button type="submit" class="btn-primary w-100">Log In</button>
+    </form>
+    <p style="text-align: center; margin-top: 20px;">
+        Don't have an account? <a href="{% url 'register' %}" style="color: #2F8f5b;">Register here</a>.
+    </p>
+</div>
+{% endblock %}

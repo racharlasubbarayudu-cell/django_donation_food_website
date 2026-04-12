@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="hero">
+    <div class="hero-content">
+        <h1>Share Food, Care People</h1>
+        <p>Join our community in reducing food waste and helping those in need. Every meal counts.</p>
+        {% if not user.is_authenticated %}
+        <a href="{% url 'register' %}" class="btn-primary" style="font-size: 1.1rem; padding: 1rem 2rem;">Get
+            Started</a>
+        {% endif %}
+    </div>
+</section>
+
+<div class="container" id="donations">
+    <h2 class="section-title">Available Donations</h2>
+
+    {% if donations %}
+    <div class="grid">
+        {% for donation in donations %}
+        <div class="card">
+            {% if donation.image %}
+            <img src="{{ donation.image.url }}" alt="{{ donation.title }}" class="card-img-placeholder">
+            {% else %}
+            <img src="/media/donation_images/donation_placeholder.png" alt="Placeholder" class="card-img-placeholder">
+            {% endif %}
+
+            <div class="card-body">
+                <h3 class="card-title">{{ donation.title }}</h3>
+                <div class="card-info">
+                    <span><strong>Quantity:</strong> {{ donation.quantity }}</span>
+                    <span><strong>By:</strong> {{ donation.donor.username }}</span>
+                </div>
+                <div class="card-info" style="color: #2F8f5b;">
+                    <span>📍 {{ donation.pickup_location }}</span>
+                </div>
+                <p class="card-desc">{{ donation.description|truncatewords:20 }}</p>
+
+                <div style="text-align: right; margin-top: 15px;">
+                    {% if user.is_authenticated %}
+                    {% if user != donation.donor %}
+                    <form method="post" action="{% url 'claim_donation' donation.id %}" style="display:inline;">
+                        {% csrf_token %}
+                        <button type="submit" class="btn-primary">Claim</button>
+                    </form>
+                    {% else %}
+                    <span style="color: #888; font-size: 0.9em;">Your Donation</span>
+                    {% endif %}
+                    {% else %}
+                    <a href="{% url 'login' %}" style="color: #2F8f5b; font-size: 0.9em;">Log in to claim</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p style="text-align: center; color: #777; margin: 50px 0;">No donations available at the moment. Be the first to
+        donate!</p>
+    {% endif %}
+</div>
+{% endblock %}
